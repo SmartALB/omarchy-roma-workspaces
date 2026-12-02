@@ -124,6 +124,13 @@ shared shell process.
 At runtime, only Hyprland, which Omarchy runs anyway. No helper processes,
 additional packages, or network access.
 
+## Support & Zaps
+
+If you find this project useful, sats and Nostr zaps are always appreciated:
+
+- **Lightning / BIP-353:** `₿kiwiappeal50@phoenixwallet.me`
+- **Nostr:** [`npub1lg7fsn24xm47yx7yr7xl2wgwjw2wcn06daxtverq068dtgwkd98sf6ge63`](https://njump.me/npub1lg7fsn24xm47yx7yr7xl2wgwjw2wcn06daxtverq068dtgwkd98sf6ge63)
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
