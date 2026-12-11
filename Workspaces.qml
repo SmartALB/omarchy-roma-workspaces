@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Logic.js" as Logic
 
@@ -444,7 +445,7 @@ Panel {
             to: root.maxCount
             stepSize: 1
             foreground: root.fg
-            accent: Color.accent
+            accent: Commons.Color.accent
             fontFamily: root.fontFam
             onModified: function(v) { root.setValue("workspaceCount", v) }
           }
@@ -454,7 +455,7 @@ Panel {
             label: "Reveal the ones beyond"
             description: "Keep showing a workspace past that count while it exists"
             foreground: root.fg
-            accent: Color.accent
+            accent: Commons.Color.accent
             fontFamily: root.fontFam
             checked: root.revealOccupied
             onClicked: root.setValue("revealOccupied", !root.revealOccupied)
@@ -465,7 +466,7 @@ Panel {
             label: "Dim the empty ones"
             description: "Fade workspaces holding no windows"
             foreground: root.fg
-            accent: Color.accent
+            accent: Commons.Color.accent
             fontFamily: root.fontFam
             checked: root.dimEmpty
             onClicked: root.setValue("dimEmpty", !root.dimEmpty)
