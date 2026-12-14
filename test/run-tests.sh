@@ -109,9 +109,20 @@ for (const [input, fallback, expected] of flags) {
   if (actual !== expected)
     throw new Error(`flag(${JSON.stringify(input)}) = ${actual}, expected ${expected}`)
 }
+for (const enabled of [false, true]) {
+  for (const urgent of [false, true]) {
+    for (const shown of [false, true]) {
+      const expected = enabled && urgent && !shown
+      if (logic.needsAttention(enabled, urgent, shown) !== expected)
+        throw new Error(`needsAttention(${enabled}, ${urgent}, ${shown})`)
+    }
+  }
+}
+if (logic.needsAttention(true, undefined, false))
+  throw new Error("a missing workspace must not request attention")
 NODE
   then
-    ok "Roman numerals and setting coercion behave correctly"
+    ok "Roman numerals, setting coercion and attention states behave correctly"
   else
     bad "shared JavaScript logic" "one or more behavioral cases failed"
   fi
@@ -258,12 +269,41 @@ NODE
   fi
 }
 
+assert_attention_contract() {
+  if "$BIN_JQ" -e '.barWidget.defaults.highlightAttention == true
+      and any(.barWidget.schema[]; .key == "highlightAttention"
+        and .type == "boolean" and .defaultValue == true)' "$MANIFEST" >/dev/null \
+      && "$BIN_GREP" -Fq 'flag("highlightAttention", true)' "$QML" \
+      && "$BIN_GREP" -Fq 'root.highlightAttention, workspace !== null && workspace.urgent, shown' "$QML" \
+      && "$BIN_GREP" -Fq 'running: workspaceButton.needsAttention && !Style.reduceMotion' "$QML" \
+      && "$BIN_GREP" -Fq 'onStopped: workspaceButton.attentionOpacity = 1' "$QML" \
+      && [ "$("$BIN_GREP" -Fc 'opacity: workspaceButton.attentionOpacity' "$QML")" = 3 ] \
+      && "$BIN_GREP" -Fq 'checked: root.highlightAttention' "$QML"; then
+    ok "attention setting, reduced motion and pulse reset are wired to all numeral marks"
+  else
+    bad "attention QML contract" "setting, urgency, motion guard or visual reset missing"
+  fi
+}
+
+assert_status_colors() {
+  if "$BIN_GREP" -Fq 'readonly property color attentionColor: "#EF4444"' "$QML" \
+      && "$BIN_GREP" -Fq 'readonly property color focusedColor: "#B060D0"' "$QML" \
+      && "$BIN_GREP" -Fq 'activeColor: root.focusedColor' "$QML" \
+      && "$BIN_GREP" -Fq '? root.attentionColor' "$QML"; then
+    ok "attention is red and the shown workspace is Roman purple"
+  else
+    bad "workspace status colours" "red attention or purple active colour missing"
+  fi
+}
+
 printf 'Roma Workspaces — tests\n'
 assert_versions_match
 assert_workspace_contract
 assert_input_lifecycle
 assert_logic
 assert_per_monitor
+assert_attention_contract
+assert_status_colors
 
 printf '\n'
 if [ "$fail_count" -eq 0 ]; then

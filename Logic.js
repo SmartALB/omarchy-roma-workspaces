@@ -1,5 +1,10 @@
 .pragma library
 
+// Use the workspace shown by this bar's monitor, not global keyboard focus.
+function needsAttention(enabled, urgent, shown) {
+  return enabled === true && urgent === true && shown !== true
+}
+
 function flag(value, fallback) {
   if (typeof value === "string") {
     var text = value.trim().toLowerCase()

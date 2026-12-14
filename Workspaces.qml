@@ -29,10 +29,12 @@ Panel {
 
   // Second copy of what manifest.json says: QML cannot read the manifest,
   // because Omarchy's PluginRegistry is an instance rather than a singleton.
-  readonly property string pluginVersion: "1.2.0"
+  readonly property string pluginVersion: "1.3.0"
 
   readonly property string fontFam: bar ? bar.fontFamily : Style.font.family
   readonly property color fg: barForeground
+  readonly property color attentionColor: "#EF4444"
+  readonly property color focusedColor: "#B060D0"
 
   // ---- Settings.
   //
@@ -55,6 +57,7 @@ Panel {
   readonly property int workspaceCount: number("workspaceCount", 5, minCount, maxCount)
   readonly property bool revealOccupied: flag("revealOccupied", true)
   readonly property bool dimEmpty: flag("dimEmpty", true)
+  readonly property bool highlightAttention: flag("highlightAttention", true)
 
   function setValue(key, value) {
     var entry = {}
@@ -311,6 +314,7 @@ Panel {
       model: root.workspaceIds
 
       WidgetButton {
+        id: workspaceButton
         required property int modelData
         required property int index
 
@@ -321,20 +325,47 @@ Panel {
         readonly property var workspace: root.workspaceById(modelData)
         readonly property bool occupied: root.occupiedRevision >= 0 && Logic.holdsWindow(root.occupiedIds, modelData)
         readonly property bool shown: root.activeWorkspaceId === modelData
+        readonly property bool needsAttention: Logic.needsAttention(
+          root.highlightAttention, workspace !== null && workspace.urgent, shown)
+
+        // Animate a separate factor, not WidgetButton.opacity: its Behavior
+        // would chase each animation frame. Normal dimming stays bound, and
+        // stopping the pulse cannot leave a numeral half faded.
+        property real attentionOpacity: 1
+        SequentialAnimation {
+          running: workspaceButton.needsAttention && !Style.reduceMotion
+          loops: Animation.Infinite
+          NumberAnimation {
+            target: workspaceButton
+            property: "attentionOpacity"
+            to: 0.35
+            duration: Style.duration(280)
+            easing.type: Easing.OutCubic
+          }
+          NumberAnimation {
+            target: workspaceButton
+            property: "attentionOpacity"
+            to: 1
+            duration: Style.duration(280)
+            easing.type: Easing.OutCubic
+          }
+          PauseAnimation { duration: Style.duration(640) }
+          onStopped: workspaceButton.attentionOpacity = 1
+        }
 
         // A gap sets a visiting workspace apart from this monitor's own.
         Layout.leftMargin: firstGuest && !root.vertical ? Style.space(6) : 0
         Layout.topMargin: firstGuest && root.vertical ? Style.space(6) : 0
 
-        // Family, size, and colour come from the bar. A workspace that holds a
-        // window is bold. The one this monitor is showing takes the button's
-        // active colour, on this screen alone.
+        // Family and size come from the bar. Occupied workspaces are bold;
+        // this monitor's shown workspace is Roman purple, attention is red.
         bar: root.bar
         text: Logic.roman(slot)
         labelVisible: false
         tooltipText: root.workspaceTooltip(workspace)
         active: shown
-        opacity: (occupied || shown || !root.dimEmpty) ? 1 : 0.5
+        activeColor: root.focusedColor
+        opacity: (needsAttention || occupied || shown || !root.dimEmpty) ? 1 : 0.5
         horizontalMargin: 6
         verticalPadding: 6
         fixedWidth: root.vertical ? root.barSize : Math.ceil(boldMetrics.boundingRect(text).width + scaledHorizontalMargin * 2)
@@ -359,7 +390,10 @@ Panel {
           anchors.verticalCenterOffset: figureShift
           anchors.horizontalCenterOffset: 0
           text: parent.text
-          color: parent.active && parent.useActiveColor ? parent.activeColor : parent.foreground
+          color: workspaceButton.needsAttention
+            ? root.attentionColor
+            : (parent.active && parent.useActiveColor ? parent.activeColor : parent.foreground)
+          opacity: workspaceButton.attentionOpacity
           font.family: parent.fontFamily
           font.pixelSize: parent.fontSize
           font.bold: parent.occupied
@@ -376,6 +410,7 @@ Panel {
           anchors.horizontalCenterOffset: 1
           text: figure.text
           color: figure.color
+          opacity: workspaceButton.attentionOpacity
           font.family: figure.font.family
           font.pixelSize: figure.font.pixelSize
           font.bold: true
@@ -389,6 +424,7 @@ Panel {
           id: occupancyMark
           visible: parent.occupied
           color: figure.color
+          opacity: workspaceButton.attentionOpacity
           radius: 1
           height: 2
           width: Math.max(6, figure.contentWidth)
@@ -470,6 +506,17 @@ Panel {
             fontFamily: root.fontFam
             checked: root.dimEmpty
             onClicked: root.setValue("dimEmpty", !root.dimEmpty)
+          }
+
+          Toggle {
+            width: panelColumn.width
+            label: "Highlight attention"
+            description: "Pulse when a window on another workspace asks for attention"
+            foreground: root.fg
+            accent: Commons.Color.accent
+            fontFamily: root.fontFam
+            checked: root.highlightAttention
+            onClicked: root.setValue("highlightAttention", !root.highlightAttention)
           }
         }
       }

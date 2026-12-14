@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "smartalb.roma-workspaces",
   "name": "Roma Workspaces",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "author": "SmartALB",
   "license": "MIT",
-  "description": "Workspace indicators in Roman numerals, with a right-click menu for how many to show.",
+  "description": "Workspace indicators in Roman numerals, with attention highlighting and a right-click settings menu.",
   "kinds": [
     "bar-widget"
   ],
@@ -26,7 +26,8 @@
     "defaults": {
       "workspaceCount": 5,
       "revealOccupied": true,
-      "dimEmpty": true
+      "dimEmpty": true,
+      "highlightAttention": true
     },
     "schema": [
       {
@@ -52,6 +53,13 @@
         "label": "Dim the empty ones",
         "defaultValue": true,
         "description": "Fade workspaces holding no windows."
+      },
+      {
+        "key": "highlightAttention",
+        "type": "boolean",
+        "label": "Highlight attention",
+        "defaultValue": true,
+        "description": "Highlight in red and pulse a workspace whose window asks for attention, unless this monitor is already showing it. With reduced motion, only the warning colour is shown."
       }
     ]
   }

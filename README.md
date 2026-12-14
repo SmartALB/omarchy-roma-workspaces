@@ -8,7 +8,7 @@ I  II  III  IV  V
 
 Each bar belongs to the monitor it is drawn on. A workspace that holds a
 window is drawn heavier, with a line under the numeral. An empty one is
-dimmed, and the one that monitor is showing takes the theme's accent.
+dimmed, and the one that monitor is showing is Roman purple.
 Hovering a numeral lists the windows on that workspace. Left click focuses
 it on that monitor. Right click opens a menu for how many there should be.
 
@@ -16,7 +16,7 @@ Omarchy gives every monitor workspaces of its own. Hyprland still numbers
 them in one sequence, ten per monitor, so the first screen owns 1–10 and
 the next owns 11–20. This bar does not show that sequence. Each screen shows
 its own, from `I` upward. A line under the numeral marks a workspace with a window on it. The
-accent marks the workspace *that screen* is showing, including when the
+purple marks the workspace *that screen* is showing, including when the
 keyboard is on the other one. With one monitor that is simply `I` upward.
 A workspace left behind by a monitor that was
 unplugged is listed after the screen's own, for as long as it stays.
@@ -37,6 +37,22 @@ the same to the clock. Neither needs the other.
 | Workspaces shown | How many of this monitor's workspaces are always in the bar, from `I` upwards (1–10) | 5 |
 | Reveal the ones beyond | Keeps a workspace past that count visible while it exists | on |
 | Dim the empty ones | Fades workspaces holding no windows | on |
+| Highlight attention | Pulses a workspace in red when a window asks for attention | on |
+
+Attention highlighting uses Hyprland's workspace `urgent` flag. The workspace
+already shown on that bar's monitor never pulses. With shell animations
+disabled, the warning colour remains but the pulse stops. Turning the option
+off restores normal colours and dimming immediately. Applications must request
+attention themselves (for example, a suitably configured terminal bell);
+a notification or a coding agent finishing is not sufficient on its own.
+
+The workspace shown on each monitor is Roman purple (`#B060D0`); a workspace
+requesting attention is red (`#EF4444`). Both the numeral and its occupancy
+underline follow that colour. These two status colours are independent of
+the current theme; other workspaces keep the bar's normal foreground.
+
+Inspired by [Attention Workspaces](https://github.com/tkabalin/omarchy-attention-workspaces).
+The implementation keeps Roma's numerals, occupancy marks and click behaviour.
 
 “Workspaces shown” is a floor, not a ceiling. With it at 5 and *Reveal the
 ones beyond* on, moving to workspace 7 makes `VII` appear in the bar and
@@ -94,15 +110,17 @@ turns into a single column when the bar is vertical, each bar shows the
 monitor it is drawn on, and focus goes through the same `o.workspaces.focus`
 dispatch, aimed at that monitor. The buttons are the bar's own, so they
 follow whatever theme is active. The family, the size, and the colours are
-the theme's. A workspace with a window on it is heavier and underlined, and the one that
-monitor is showing takes the accent.
+the theme's, except for the explicit status colours described above. A workspace
+with a window on it is heavier and underlined, and the one that
+monitor is showing is purple.
 
 Numerals are computed in classical subtractive form (`IV`, not `IIII`)
 rather than looked up in a table. Each monitor is numbered from `I` through
 `X`; the default remains five.
 
-Two things the built-in does not do: the numerals, and a tooltip listing the
-window classes on each workspace, deduplicated and cut off after three.
+Extras include Roman numerals, attention highlighting, configurable count and
+dimming, and a tooltip listing the window classes on each workspace,
+deduplicated and cut off after three.
 
 ## Tests
 
