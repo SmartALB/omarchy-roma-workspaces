@@ -24,9 +24,27 @@ unplugged is listed after the screen's own, for as long as it stays.
 Companion to [Roma](https://github.com/SmartALB/omarchy-roma), which does
 the same to the clock. Neither needs the other.
 
-## Screenshot
+## Screenshots
 
-![Roman workspace numerals in the bar, with the menu open](preview.png)
+### Active and occupied workspaces
+
+![Current Roma Workspaces bar: workspace I is purple, occupied workspaces are underlined, and empty workspaces are dimmed](preview.png)
+
+The workspace shown on this monitor is **Roman purple**. Underlined, heavier
+numerals contain windows; empty workspaces are dimmed.
+
+### A workspace asking for attention
+
+![Rendered attention example: workspace III is red while the active workspace I remains purple](attention-example.png)
+
+**Red** marks a workspace whose window asks for attention; **purple** continues
+to mark the workspace shown on this monitor. In normal use the red indicator
+pulses until that workspace is shown. With reduced motion it stays solid.
+
+These are renders of the current 1.3.0 widget using the installed theme. The
+second image uses a temporary documentation fixture to simulate urgency on
+workspace III, captured at full brightness so the status colour is clear.
+The installed plugin is not modified for these renders.
 
 ## Configuration
 
